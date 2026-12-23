@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<!-- saved from url=(0035)https://usfull.info/users/register/ -->
+<html lang="en"><script src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/content/location/location.js" id="eppiocemhmnlbhjplcgkofciiegomcon"></script><script src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/libs/extend-native-history-api.js"></script><script src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/libs/requests.js"></script><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>USFULL (c)</title>
+    <link rel="icon" href="https://usfull.info/static/favicon.ico">
+    <link rel="stylesheet" href="./USFULL (c) regester_files/styles.css">
+    <style>
+        @media (max-width: 768px) {
+            body { padding-left: 0 !important; }
+            .menu-toggle-btn { display: inline-block !important; }
+            .header-account-group { display: none !important; }
+            .header { justify-content: space-between; padding: 8px 12px; }
+            .header > div:first-child { display: flex; align-items: center; gap: 10px; }
+            .header > nav { display: flex; align-items: center; gap: 8px; }
+            .header .language-widget { margin-left: 0 !important; }
+            .sidebar-menu {
+                transform: translateX(-100%);
+            }
+            .sidebar-menu.is-open {
+                transform: translateX(0);
+            }
+            .sidebar-account-mobile {
+                display: block !important;
+            }
+        }
+        :root { --sidebar-width: 220px; }
+
+        
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #222629;
+            border-bottom: 2px solid #333;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .header a {
+            color: #aaa;
+            text-decoration: none;
+            margin-right: 15px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .header a:hover {
+            color: #fff;
+        }
+
+        .header a.auto-escrow-link {
+            color: #04AA6D;
+        }
+        .header a.auto-escrow-link:hover {
+            color: #06ce85;
+        }
+
+        .header a.exchange-link {
+            color: #FFD700;
+            text-shadow: 0 0 6px rgba(255, 215, 0, 0.35);
+        }
+        .header a.exchange-link:hover {
+            color: #fff3a8;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.65);
+        }
+
+        .menu-toggle-btn {
+            display: none;
+            font-size: 22px;
+            cursor: pointer;
+            background-color: transparent;
+            color: #aaa;
+            border: none;
+            padding: 8px 12px;
+            margin-right: 10px;
+            transition: all 0.3s;
+        }
+        .menu-toggle-btn:hover { color: #fff; }
+
+        .sidebar-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background-color: #1d2024;
+            border-right: 2px solid #333;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.45);
+            overflow-y: auto;
+            z-index: 900;
+            padding: 18px 0 30px;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-menu::-webkit-scrollbar { width: 6px; }
+        .sidebar-menu::-webkit-scrollbar-thumb { background: #2f3338; border-radius: 3px; }
+        .sidebar-menu::-webkit-scrollbar-track { background: transparent; }
+
+        .sidebar-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #ffe9a8;
+            font-weight: 800;
+            font-size: 1.15em;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding: 12px 14px 16px;
+            text-align: center;
+            border-bottom: 1px dashed #2f3338;
+            margin-bottom: 6px;
+            text-shadow: 0 0 12px rgba(255, 233, 168, 0.18);
+        }
+
+        .sidebar-title__avatar {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            object-position: center;
+            flex-shrink: 0;
+            filter: drop-shadow(0 0 4px rgba(255, 233, 168, 0.25));
+        }
+
+        .sidebar-title__text {
+            display: inline-block;
+            line-height: 1.2;
+        }
+
+        .sidebar-section { margin-top: 14px; }
+        .sidebar-section-header {
+            color: #6f7a82;
+            font-size: 0.72em;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding: 4px 18px 6px;
+            border-bottom: 1px solid #2a2d31;
+            margin-bottom: 4px;
+        }
+
+        .sidebar-menu a,
+        .sidebar-menu .sidebar-link-button {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 9px 18px;
+            text-decoration: none;
+            font-size: 14px;
+            color: #b6bdc4;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+            font-weight: 500;
+            width: 100%;
+            text-align: left;
+            background: none;
+            border-top: none;
+            border-right: none;
+            border-bottom: none;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu .sidebar-link-button:hover {
+            color: #fff;
+            background-color: #2a2d31;
+            border-left: 3px solid #04AA6D;
+        }
+
+        .sidebar-icon {
+            width: 18px;
+            height: 18px;
+            color: #6c747d;
+            opacity: 0.65;
+            flex-shrink: 0;
+            transition: color .2s, opacity .2s;
+        }
+
+        .sidebar-menu a:hover .sidebar-icon,
+        .sidebar-menu .sidebar-link-button:hover .sidebar-icon {
+            color: #04AA6D;
+            opacity: 1;
+        }
+
+        .sidebar-menu .sidebar-link-button .dev-tag {
+            display: inline-block;
+            font-size: 9px;
+            background: #c0392b;
+            color: #fff;
+            padding: 1px 6px;
+            margin-left: auto;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            vertical-align: middle;
+        }
+
+        .sidebar-menu .new-tag {
+            display: inline-block;
+            font-size: 9px;
+            background: #04AA6D;
+            color: #fff;
+            padding: 1px 6px;
+            margin-left: auto;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            vertical-align: middle;
+            box-shadow: 0 0 8px rgba(4, 170, 109, 0.5);
+        }
+
+        .sidebar-account-mobile {
+            display: none;
+            margin-top: 22px;
+            padding-top: 12px;
+            border-top: 2px solid #2a2d31;
+        }
+        .sidebar-account-mobile .sidebar-balance {
+            margin: 6px 18px 10px;
+            padding: 8px 10px;
+            background: #3eb5c2;
+            color: #fff;
+            font-weight: bold;
+            text-align: center;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .sidebar-account-mobile .sidebar-tickets-badge {
+            display: inline-flex;
+            margin-left: auto;
+            background-color: #f44336;
+            color: #fff;
+            border-radius: 999px;
+            min-width: 20px;
+            height: 20px;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            padding: 0 6px;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            z-index: 850;
+            opacity: 0;
+            transition: opacity .25s;
+        }
+        .sidebar-backdrop.is-open {
+            display: block;
+            opacity: 1;
+        }
+
+        .footer {
+            background-color: #222629;
+            padding: 8px 1px;
+            text-align: center;
+            border-top: 1px solid #333;
+            color: #777;
+        }
+        .footer a { color: #fafafa; text-decoration: none; transition: all 0.3s; }
+        .footer a:hover { color: #fff; }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #f44336;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .ws-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #4a8;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: none;
+        }
+
+        .usernamexyu {
+            padding: 1px 1px;
+            margin-right: 2px;
+            background-color: #3eb5c2
+        }
+
+        .dev-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(3px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        .dev-modal-overlay.is-open { display: flex; }
+        .dev-modal {
+            background: linear-gradient(180deg, #2a2d31 0%, #1d2024 100%);
+            border: 1px solid #3a3e44;
+            border-radius: 12px;
+            padding: 28px 30px;
+            max-width: 420px;
+            width: 90%;
+            text-align: center;
+            color: #ecf0f1;
+            box-shadow: 0 14px 40px rgba(0,0,0,0.6);
+            animation: devModalIn .25s ease-out;
+        }
+        @keyframes devModalIn {
+            from { transform: translateY(-12px); opacity: 0; }
+            to   { transform: translateY(0);     opacity: 1; }
+        }
+        .dev-modal h3 {
+            margin: 0 0 12px;
+            color: #ffe9a8;
+            font-size: 1.25em;
+        }
+        .dev-modal p {
+            margin: 0 0 22px;
+            line-height: 1.55;
+            color: #c8cdd2;
+        }
+        .dev-modal__close {
+            background: linear-gradient(135deg, #04AA6D, #2c7a5f);
+            color: #fff;
+            border: none;
+            padding: 9px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: filter .2s;
+        }
+        .dev-modal__close:hover { filter: brightness(1.15); }
+
+
+    </style>
+<script bis_use="true" type="text/javascript" charset="utf-8" nonce="" data-dynamic-id="20309fd8-bcfe-4b89-b3a8-b81a79d4734e" src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/executors/200.js"></script><script bis_use="true" type="text/javascript" charset="utf-8" nonce="" data-dynamic-id="20309fd8-bcfe-4b89-b3a8-b81a79d4734e" src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/executors/101.js"></script></head>
+<body style="background: url('/static/1.jpg') no-repeat center center fixed; background-size: cover;" __processed_76889a2f-3b36-4261-9ae5-052f515d4726__="true" bis_register="W3sibWFzdGVyIjp0cnVlLCJleHRlbnNpb25JZCI6ImVwcGlvY2VtaG1ubGJoanBsY2drb2ZjaWllZ29tY29uIiwiYWRibG9ja2VyU3RhdHVzIjp7IkRJU1BMQVkiOiJlbmFibGVkIiwiRkFDRUJPT0siOiJlbmFibGVkIiwiVFdJVFRFUiI6ImVuYWJsZWQiLCJSRURESVQiOiJlbmFibGVkIiwiUElOVEVSRVNUIjoiZW5hYmxlZCIsIklOU1RBR1JBTSI6ImVuYWJsZWQiLCJUSUtUT0siOiJlbmFibGVkIiwiTElOS0VESU4iOiJlbmFibGVkIiwiQ09ORklHIjoiZGlzYWJsZWQifSwidmVyc2lvbiI6IjIuMy4wIiwic2NvcmUiOjIwMzAwMH1d" bis_skin_checked="1">
+
+
+
+<div class="header" bis_skin_checked="1">
+    <div bis_skin_checked="1">
+        
+            <a href="https://usfull.info/users/login/" bis_skin_checked="1">USFULL (c)</a>
+        
+    </div>
+    <nav>
+        
+            <a href="https://usfull.info/users/login/" bis_skin_checked="1">Login</a>
+
+            <div class="language-widget" style="display: inline-block; margin-left: 15px; position: relative;" bis_skin_checked="1">
+                <button class="language-toggle" style="background: none; border: none; color: #aaa; cursor: pointer; font: inherit; padding: 0; transition: all 0.3s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#aaa'">
+                    
+                        <img src="./USFULL (c) regester_files/usaicon.png" alt="ENG" style="height: 16px; width: 16px; vertical-align: middle; margin-right: 4px;">ENG
+                    
+                </button>
+                <div class="language-dropdown" style="display: none; position: absolute; top: 100%; right: 0; background: #2a2a2a; border: 1px solid #444; border-radius: 4px; padding: 5px 0; min-width: 120px; z-index: 1000;" bis_skin_checked="1">
+                    <form action="https://usfull.info/users/set-language-guest/" method="post" style="margin: 0;">
+                        <input type="hidden" name="csrfmiddlewaretoken" value="n1fWwqQ4KK7GMc4EAeS2bULlivlgzDBHCkmmGQo4HKPeKrWCTNPWDdEtcoyoBIEd">
+                        <button type="submit" name="language" value="en" style="display: block; width: 100%; background: none; border: none; color: #aaa; cursor: pointer; padding: 8px 15px; text-align: left; transition: all 0.3s;" onmouseover="this.style.backgroundColor='#444'; this.style.color='#fff'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#aaa'">
+                            <img src="./USFULL (c) regester_files/usaicon.png" alt="English" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 8px;">
+                            English
+                        </button>
+                        <button type="submit" name="language" value="ru" style="display: block; width: 100%; background: none; border: none; color: #aaa; cursor: pointer; padding: 8px 15px; text-align: left; transition: all 0.3s;" onmouseover="this.style.backgroundColor='#444'; this.style.color='#fff'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#aaa'">
+                            <img src="./USFULL (c) regester_files/ruicon.png" alt="Russian" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 8px;">
+                            Русский
+                        </button>
+                        <button type="submit" name="language" value="zh" style="display: block; width: 100%; background: none; border: none; color: #aaa; cursor: pointer; padding: 8px 15px; text-align: left; transition: all 0.3s;" onmouseover="this.style.backgroundColor='#444'; this.style.color='#fff'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#aaa'">
+                            <img src="./USFULL (c) regester_files/cnicon.png" alt="Chinese" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 8px;">
+                            中文
+                        </button>
+                    </form>
+                </div>
+            </div>
+        
+    </nav>
+</div>
+
+
+
+<div id="ws-notification" class="ws-notification" bis_skin_checked="1">
+    <i class="fas fa-bell"></i> New message in your ticket!
+</div>
+
+<div class="content" id="mainContent" bis_skin_checked="1">
+    
+<div class="register-container" bis_skin_checked="1">
+    <h1 class="register-title">
+        Registration
+    </h1>
+    <form method="post" class="register-form">
+        <input type="hidden" name="csrfmiddlewaretoken" value="n1fWwqQ4KK7GMc4EAeS2bULlivlgzDBHCkmmGQo4HKPeKrWCTNPWDdEtcoyoBIEd">
+        <input type="hidden" name="next" value="">
+        <div class="register-error" bis_skin_checked="1"></div>
+        
+            
+                <div class="register-field" bis_skin_checked="1">
+                    <label class="register-label" for="id_username">
+                        
+                            Username
+                        
+                    </label>
+                    <input type="text" name="username" class="form-input" autofocus="" required="" id="id_username">
+                    <div class="register-field-error" bis_skin_checked="1"></div>
+                </div>
+            
+        
+            
+                <div class="register-field" bis_skin_checked="1">
+                    <label class="register-label" for="id_password1">
+                        
+                            Password
+                        
+                    </label>
+                    <input type="password" name="password1" class="form-input" required="" id="id_password1">
+                    <div class="register-field-error" bis_skin_checked="1"></div>
+                </div>
+            
+        
+            
+                <div class="register-field" bis_skin_checked="1">
+                    <label class="register-label" for="id_password2">
+                        
+                            Password confirmation
+                        
+                    </label>
+                    <input type="password" name="password2" class="form-input" required="" id="id_password2">
+                    <div class="register-field-error" bis_skin_checked="1"></div>
+                </div>
+            
+        
+            
+        
+            
+                <div class="register-field" bis_skin_checked="1">
+                    <label class="register-label" for="id_telegram_username">
+                        
+                            Telegram (Not necessarily a field)
+                        
+                    </label>
+                    <input type="text" name="telegram_username" class="form-input" id="id_telegram_username">
+                    <div class="register-field-error" bis_skin_checked="1"></div>
+                </div>
+            
+        
+            
+                <div class="register-field" bis_skin_checked="1">
+                    <label class="register-label" for="id_jabber_username">
+                        
+                            Jabber (Not necessarily a field)
+
+                        
+                    </label>
+                    <input type="text" name="jabber_username" class="form-input" id="id_jabber_username">
+                    <div class="register-field-error" bis_skin_checked="1"></div>
+                </div>
+            
+        
+        <input type="hidden" name="browser_token" id="browser-token" value="token-nrb806ikr">
+        <button type="submit" class="register-button">
+            Register
+        </button>
+    </form>
+    <p class="register-login-link">
+        Already have an account?
+        <a href="https://usfull.info/users/login/" bis_skin_checked="1">
+            Login
+        </a>
+    </p>
+</div>
+
+<script>
+    function generateBrowserToken() {
+        return 'token-' + Math.random().toString(36).substr(2, 9);
+    }
+    document.getElementById('browser-token').value = generateBrowserToken();
+</script>
+
+</div>
+
+<div class="footer" bis_skin_checked="1">
+    <p>Jabber: usfullinfo@exploit.im | TG: <a href="https://t.me/usfull_redirectbot?start=site" bis_skin_checked="1">LINK </a>| USFULL (c) 2025-2026</p>
+</div>
+
+
+
+<script>
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    const toggle = document.querySelector('.language-toggle');
+    const dropdown = document.querySelector('.language-dropdown');
+
+    if (toggle && dropdown) {
+        toggle.addEventListener('click', function(e) {
+            e.preventDefault();
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.language-widget')) {
+                dropdown.style.display = 'none';
+            }
+        });
+    }
+
+    const sidebar  = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    const burger   = document.getElementById('sidebarToggle');
+
+    const closeSidebar = () => {
+        if (!sidebar) return;
+        sidebar.classList.remove('is-open');
+        if (backdrop) backdrop.classList.remove('is-open');
+    };
+    const openSidebar = () => {
+        if (!sidebar) return;
+        sidebar.classList.add('is-open');
+        if (backdrop) backdrop.classList.add('is-open');
+    };
+
+    if (burger) {
+        burger.addEventListener('click', () => {
+            if (sidebar.classList.contains('is-open')) closeSidebar();
+            else openSidebar();
+        });
+    }
+    if (backdrop) backdrop.addEventListener('click', closeSidebar);
+
+    if (sidebar) {
+        sidebar.querySelectorAll('a').forEach(a => {
+            a.addEventListener('click', () => {
+                if (window.innerWidth <= 768) closeSidebar();
+            });
+        });
+    }
+
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 768) {
+            closeSidebar();
+        }
+    });
+
+    const devModal = document.getElementById('devModal');
+    if (devModal) {
+        const openBtns  = document.querySelectorAll('[data-dev-modal]');
+        const closeBtns = devModal.querySelectorAll('[data-dev-modal-close]');
+
+        const openModal  = () => devModal.classList.add('is-open');
+        const closeModal = () => devModal.classList.remove('is-open');
+
+        openBtns.forEach(b => b.addEventListener('click', (e) => {
+            e.preventDefault();
+            openModal();
+        }));
+        closeBtns.forEach(b => b.addEventListener('click', closeModal));
+
+        devModal.addEventListener('click', (e) => {
+            if (e.target === devModal) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && devModal.classList.contains('is-open')) closeModal();
+        });
+    }
+
+    if (window.location.hash) {
+        const hashTab = window.location.hash.substring(1);
+        const tabBtn = document.querySelector('.tab[data-tab="' + hashTab + '"]');
+        if (tabBtn) tabBtn.click();
+    }
+});
+</script>
+
+
+
+<script type="module" src="./USFULL (c) regester_files/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;bcb7c9d985ff49739814569011e7ccba&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
+
+</body></html>
