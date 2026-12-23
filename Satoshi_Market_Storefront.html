@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SATOSHI MARKET</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f7f7f7;
+      --ink: #000000;
+      --muted: #555555;
+      --line: #000000;
+      --line-light: #e5e5e5;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0px !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-mono-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-primary {
+      background: #000000;
+      color: #ffffff;
+      border: 1px solid #000000;
+      transition: background 0.12s ease, color 0.12s ease;
+      cursor: pointer;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #ffffff;
+      color: #000000;
+    }
+    .btn-primary:disabled {
+      background: #e5e5e5;
+      border-color: #e5e5e5;
+      color: #777777;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #000000;
+      transition: background 0.12s ease, color 0.12s ease;
+      cursor: pointer;
+    }
+    .btn-outline:hover {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .input-flat {
+      width: 100%;
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #000000;
+      padding: 9px 11px;
+      font-size: 13px;
+      outline: none;
+    }
+    .input-flat:focus {
+      box-shadow: inset 0 0 0 1px #000000;
+    }
+    .input-flat::placeholder {
+      color: #777777;
+    }
+
+    .drawer-slide {
+      transition: transform 0.2s ease;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen bg-white text-black">
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: SEPARATE FULL-SCREEN LOGIN / REGISTRATION PAGE (#authView)    -->
+  <!-- ===================================================================== -->
+  <section id="authView" style="display: flex;" class="min-h-screen bg-[#f7f7f7] flex-col justify-between">
+    <header class="w-full border-b border-black bg-white">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <!-- Crisp Monochrome Bitcoin (₿) SVG Logo -->
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 32 32" fill="none" aria-label="Bitcoin logo">
+            <rect x="0.75" y="0.75" width="30.5" height="30.5" fill="#000000" stroke="#000000" stroke-width="1.5"/>
+            <text x="16" y="22.5" text-anchor="middle" fill="#FFFFFF" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="18">𝔻</text>
+          </svg>
+          <span class="text-sm font-bold tracking-[0.14em] uppercase">SSNDOB MARKET</span>
+        </div>
+        <span class="font-mono-num text-[11px] text-[#555555]"></span>
+      </div>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center px-4 py-10">
+      <div class="w-full max-w-md bg-white border border-black">
+        <!-- Auth Tabs with explicit active border-bottom styling -->
+        <div class="grid grid-cols-2 border-b border-black">
+          <button
+            type="button"
+            id="tab-signin"
+            class="py-3 text-xs font-bold uppercase tracking-widest bg-black text-white border-r border-black border-b-2 border-b-black cursor-pointer"
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            id="tab-register"
+            class="py-3 text-xs font-bold uppercase tracking-widest bg-white text-[#555555] border-b-2 border-b-transparent hover:text-black cursor-pointer"
+          >
+            Create Account
+          </button>
+        </div>
+
+        <div class="p-6 sm:p-7 space-y-4">
+          <div class="flex items-center gap-3">
+           
+            <div>
+              <h1 id="auth-heading" class="text-lg font-bold tracking-tight text-black">Member Sign In</h1>
+              <p class="text-xs text-[#555555]">Access the catalog and pay on-chain with BTC.</p>
+            </div>
+          </div>
+
+          <!-- Inline Error / Feedback Box (#authError) -->
+          <div id="authError" style="display: none;" class="border border-black bg-[#f7f7f7] px-3 py-2 text-xs text-black font-medium"></div>
+
+          <!-- SIGN IN FORM -->
+          <form id="signin-form" novalidate class="space-y-3.5" style="display: block;">
+            <div>
+              <label for="signin-email" class="block text-[11px] font-bold uppercase tracking-wider mb-1">Email</label>
+              <input id="signin-email" type="email" placeholder="demo@ssndobmarket.com" class="input-flat" autocomplete="email" />
+            </div>
+            <div>
+              <label for="signin-password" class="block text-[11px] font-bold uppercase tracking-wider mb-1">Password</label>
+              <input id="signin-password" type="password" placeholder="Password" class="input-flat" autocomplete="current-password" />
+            </div>
+            <button type="submit" id="signin-submit-btn" class="btn-primary w-full py-2.5 text-xs font-bold uppercase tracking-widest">
+              Sign In
+            </button>
+
+            <div class="pt-3 border-t border-[#e5e5e5] space-y-2">
+              <div class="flex items-center justify-between text-[11px] font-mono-num text-[#555555] bg-[#f7f7f7] border border-[#e5e5e5] px-3 py-1.5">
+                <span class="truncate">demo@ssndobmarket.com</span>
+                <span class="shrink-0 ml-2 text-black">password123</span>
+              </div>
+             
+            </div>
+          </form>
+
+          <!-- CREATE ACCOUNT FORM -->
+          <form id="register-form" novalidate class="space-y-3.5" style="display: none;">
+            <div>
+              <label for="reg-name" class="block text-[11px] font-bold uppercase tracking-wider mb-1">Full Name</label>
+              <input id="reg-name" type="text" placeholder="Jane Doe" class="input-flat" autocomplete="name" />
+            </div>
+            <div>
+              <label for="reg-email" class="block text-[11px] font-bold uppercase tracking-wider mb-1">Email</label>
+              <input id="reg-email" type="email" placeholder="you@example.com" class="input-flat" autocomplete="email" />
+            </div>
+            <div>
+              <label for="reg-password" class="block text-[11px] font-bold uppercase tracking-wider mb-1">Password</label>
+              <input id="reg-password" type="password" placeholder="Minimum 6 characters" class="input-flat" autocomplete="new-password" />
+            </div>
+            <button type="submit" id="register-submit-btn" class="btn-primary w-full py-2.5 text-xs font-bold uppercase tracking-widest">
+              Create Account
+            </button>
+          </form>
+
+          <div class="pt-3 border-t border-[#e5e5e5] text-center">
+           
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="border-t border-[#e5e5e5] bg-white py-3.5 px-4 text-center text-[11px] text-[#555555]">
+      Accounts are stored locally in your browser (with in-memory fallback). Simulated on-chain Bitcoin checkout only.
+    </footer>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: MAIN STOREFRONT PAGE (#storeView)                             -->
+  <!-- ===================================================================== -->
+  <div id="storeView" style="display: none;" class="min-h-screen flex flex-col bg-white text-black">
+    <header class="sticky top-0 z-30 bg-white border-b border-black">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="h-14 flex items-center justify-between gap-4">
+          <a href="#catalog" class="flex items-center gap-2 whitespace-nowrap shrink-0">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 32 32" fill="none" aria-label="Bitcoin logo">
+              <rect x="0.75" y="0.75" width="30.5" height="30.5" fill="#000000" stroke="#000000" stroke-width="1.5"/>
+              <text x="16" y="22.5" text-anchor="middle" fill="#FFFFFF" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="18">𝔻</text>
+            </svg>
+            <span class="text-sm sm:text-base font-bold tracking-[0.14em] uppercase">SSNDOB MARKET</span>
+          </a>
+
+          <nav id="nav-categories" class="hidden md:flex items-center gap-6 text-xs uppercase tracking-wider"></nav>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="currency-toggle-btn" class="btn-outline px-2.5 py-1.5 text-[11px] font-bold font-mono-num uppercase">
+              USD
+            </button>
+
+            <div id="nav-user-bar" style="display: none;" class="items-center gap-2">
+              <span id="nav-user-name" class="hidden sm:inline text-xs text-[#555555] max-w-[110px] truncate">User</span>
+              <button type="button" id="logout-btn" class="btn-outline px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider">
+                Log Out
+              </button>
+            </div>
+
+            <button type="button" id="nav-signin-btn" style="display: none;" class="btn-outline px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider">
+              Sign In
+            </button>
+
+            <button type="button" id="open-cart-btn" class="btn-primary px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap">
+              Cart (<span id="cart-badge" class="font-mono-num">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <div id="mobile-categories" class="md:hidden flex items-center gap-5 overflow-x-auto pb-2.5 no-scrollbar text-[11px] uppercase tracking-wider border-t border-[#e5e5e5] pt-2"></div>
+      </div>
+    </header>
+
+    <section class="border-b border-[#e5e5e5]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+        <div class="max-w-xl">
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-black">
+            Independent Bitcoin Goods.
+          </h1>
+          <p class="text-sm text-[#555555] mt-1.5 leading-relaxed">
+            Hardware, print editions, apparel, and everyday accessories. Settled strictly on-chain in BTC.
+          </p>
+        </div>
+
+        <div class="w-full sm:w-64 shrink-0">
+          <label for="search-input" class="sr-only">Search catalog</label>
+          <input type="text" id="search-input" placeholder="Search catalog..." class="input-flat" />
+        </div>
+      </div>
+    </section>
+
+    <main id="catalog" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+      <div class="flex items-center justify-between border-b border-[#e5e5e5] pb-3 mb-6 text-xs">
+        <span id="active-category-label" class="font-bold uppercase tracking-wider">All Items</span>
+        <span id="catalog-count" class="font-mono-num text-[#555555]">0 items</span>
+      </div>
+
+      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <div id="empty-state" style="display: none;" class="border border-[#e5e5e5] py-14 px-4 text-center">
+        <p class="text-sm font-bold text-black">No matching items found.</p>
+        <p class="text-xs text-[#555555] mt-1">Clear your search or choose another category.</p>
+        <button type="button" id="reset-filters-btn" class="btn-outline mt-4 px-4 py-2 text-xs font-bold uppercase tracking-wider">
+          Reset Filters
+        </button>
+      </div>
+    </main>
+
+    <footer class="border-t border-black bg-white mt-12">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#555555]">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="0.75" y="0.75" width="30.5" height="30.5" fill="#000000"/>
+            <text x="16" y="22.5" text-anchor="middle" fill="#FFFFFF" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="18">₿</text>
+          </svg>
+          <span class="font-bold tracking-[0.12em] uppercase text-black">SATOSHI MARKET</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <button type="button" id="reset-deposit-btn" class="underline underline-offset-2 text-black hover:text-[#555555] cursor-pointer">
+            Reset Deposit Gate
+          </button>
+          <span class="font-mono-num">1 BTC = $95,000.00</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: FULL-SCREEN BTC TRANSACTION VERIFICATION PAGE (#verifyView)   -->
+  <!-- ===================================================================== -->
+  <section id="verifyView" style="display: none;" class="min-h-screen bg-[#f7f7f7] flex-col justify-between">
+    <header class="w-full border-b border-black bg-white">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 32 32" fill="none" aria-label="Bitcoin logo">
+            <rect x="0.75" y="0.75" width="30.5" height="30.5" fill="#000000" stroke="#000000" stroke-width="1.5"/>
+            <text x="16" y="22.5" text-anchor="middle" fill="#FFFFFF" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="18">₿</text>
+          </svg>
+          <span class="text-sm font-bold tracking-[0.14em] uppercase">TRANSACTION VERIFICATION</span>
+        </div>
+        <span class="font-mono-num text-[11px] text-[#555555]">1 BTC = $95,000.00</span>
+      </div>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center px-4 py-10">
+      <div class="w-full max-w-lg bg-white border border-black">
+        <div class="px-5 py-3.5 border-b border-black bg-black text-white flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-widest">On-Chain Deposit Verification</span>
+          <span class="font-mono-num text-xs">$100.00 USD</span>
+        </div>
+
+        <div class="p-6 space-y-5">
+          <!-- Deposit Summary & 160x160 Canvas QR -->
+          <div class="grid sm:grid-cols-12 gap-5 items-center border border-[#e5e5e5] bg-[#f7f7f7] p-4">
+            <div class="sm:col-span-5 flex flex-col items-center">
+              <div class="border border-black p-1.5 bg-white">
+                <canvas id="verify-qr-canvas" width="160" height="160" class="block"></canvas>
+              </div>
+            </div>
+            <div class="sm:col-span-7 space-y-2.5 text-center sm:text-left">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-widest text-[#555555]">Deposit Amount</p>
+                <p class="font-mono-num text-xl font-bold text-black mt-0.5">$100.00 USD</p>
+                <p id="verify-btc-amount" class="font-mono-num text-xs text-[#555555]">0.001053 BTC (On-Chain)</p>
+              </div>
+              <p class="text-[11px] text-[#555555] leading-relaxed">
+                Send the exact BTC amount above to the merchant wallet address below, then paste your Transaction ID (TXID) to unlock browsing.
+              </p>
+            </div>
+          </div>
+
+          <!-- Merchant Wallet Address -->
+          <div>
+            <label for="verify-btc-address" class="block text-[11px] font-bold uppercase tracking-wider mb-1.5">
+              Send Deposit To This Wallet Address
+            </label>
+            <div class="flex gap-2">
+              <input
+                type="text"
+                id="verify-btc-address"
+                readonly
+                class="flex-1 min-w-0 border border-black px-3 py-2 font-mono-num text-[11px] bg-[#f7f7f7] outline-none select-all"
+              />
+              <button
+                type="button"
+                id="copy-verify-address-btn"
+                class="btn-outline px-3 py-2 text-[11px] font-bold uppercase tracking-wider shrink-0"
+              >
+                Copy Address
+              </button>
+            </div>
+          </div>
+
+          <!-- Feedback Box -->
+          <div id="verify-feedback" style="display: none;" class="border border-black bg-[#f7f7f7] px-3 py-2 text-xs text-black"></div>
+
+          <!-- TXID Verification Form -->
+          <form id="verify-txid-form" novalidate class="space-y-3.5">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="verify-txid-input" class="block text-[11px] font-bold uppercase tracking-wider">
+                  Bitcoin Transaction ID (TXID / Hash)
+                </label>
+                <button
+                  type="button"
+                  id="use-demo-txid-btn"
+                  class="text-[11px] font-bold underline underline-offset-2 text-black hover:text-[#555555] cursor-pointer"
+                >
+                  Use Demo TXID
+                </button>
+              </div>
+              <input
+                type="text"
+                id="verify-txid-input"
+                placeholder="Paste your 64-character hex TXID..."
+                class="input-flat font-mono-num text-xs"
+              />
+            </div>
+
+            <button
+              type="submit"
+              id="verify-submit-btn"
+              class="btn-primary w-full py-3 text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2"
+            >
+              <span id="verify-btn-spinner" style="display: none;" class="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+              <span id="verify-btn-text">Verify Transaction &amp; Unlock Store</span>
+            </button>
+          </form>
+
+          <p class="text-[10px] text-[#555555] text-center border-t border-[#e5e5e5] pt-3">
+            Simulated demo storefront. Do not send real Bitcoin to this address.
+          </p>
+
+          <!-- Secondary Navigation -->
+          <div class="flex items-center justify-between text-xs pt-1">
+            <button type="button" id="return-to-popup-btn" class="underline underline-offset-4 text-black hover:text-[#555555] cursor-pointer">
+              Return to Deposit Pop-Up
+            </button>
+            <button type="button" id="verify-logout-btn" class="underline underline-offset-4 text-[#555555] hover:text-black cursor-pointer">
+              Log Out
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="border-t border-[#e5e5e5] bg-white py-3.5 px-4 text-center text-[11px] text-[#555555]">
+      Simulated on-chain verification stored locally in your browser.
+    </footer>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- COMPACT $100 DEPOSIT POP-UP MODAL (#depositGateModal)                 -->
+  <!-- max-width: 340px, tight padding, 120x120px canvas QR, Bitcoin ₿ logo  -->
+  <!-- ===================================================================== -->
+  <div id="depositGateModal" style="display: none;" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-[340px] bg-white border border-black">
+      <!-- Compact Header with Bitcoin (₿) SVG Logo -->
+      <div class="px-4 py-2.5 border-b border-black bg-black text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="0.75" y="0.75" width="30.5" height="30.5" fill="#FFFFFF"/>
+            <text x="16" y="22.5" text-anchor="middle" fill="#000000" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="18">₿</text>
+          </svg>
+          <span class="text-[11px] font-bold uppercase tracking-[0.14em]">Deposit Required</span>
+        </div>
+        <span class="font-mono-num text-[11px]">$100.00</span>
+      </div>
+
+      <!-- Compact Body -->
+      <div class="p-4 space-y-3">
+        <p class="text-[11px] text-[#555555] leading-snug text-center">
+          Deposit <strong class="text-black">$100.00 USD</strong> in on-chain BTC to unlock browsing.
+        </p>
+
+        <!-- Compact 120x120 QR Code Box -->
+        <div class="border border-[#e5e5e5] bg-[#f7f7f7] py-3 px-2 flex flex-col items-center space-y-2">
+          <div class="border border-black p-1.5 bg-white">
+            <canvas id="deposit-qr-canvas" width="120" height="120" class="block"></canvas>
+          </div>
+          <div class="font-mono-num text-center">
+            <p id="deposit-btc-amount" class="text-sm font-bold text-black">0.001053 BTC</p>
+            <p class="text-[10px] text-[#555555]">≈ $100.00 USD (On-Chain)</p>
+          </div>
+        </div>
+
+        <!-- Copyable Address -->
+        <div>
+          <label for="deposit-btc-address" class="block text-[10px] font-bold uppercase tracking-wider mb-1">
+            BTC Address (bech32)
+          </label>
+          <div class="flex gap-1.5">
+            <input
+              type="text"
+              id="deposit-btc-address"
+              readonly
+              class="flex-1 min-w-0 border border-black px-2 py-1.5 font-mono-num text-[10px] bg-[#f7f7f7] outline-none select-all"
+            />
+            <button type="button" id="copy-deposit-address-btn" class="btn-outline px-2.5 py-1.5 text-[10px] font-bold uppercase shrink-0">
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <p class="text-[10px] text-[#555555] text-center">
+          Simulated demo address. Do not send real Bitcoin.
+        </p>
+
+        <button
+          type="button"
+          id="confirm-deposit-btn"
+          class="btn-primary w-full py-2.5 text-[11px] font-bold uppercase tracking-widest"
+        >
+          Confirm Deposit &amp; Continue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OUT CART DRAWER                                                 -->
+  <!-- ===================================================================== -->
+  <div id="cart-backdrop" style="display: none;" class="fixed inset-0 bg-black/40 z-40"></div>
+  <aside
+    id="cart-drawer"
+    class="fixed top-0 right-0 h-full w-full max-w-md bg-white border-l border-black z-50 flex flex-col translate-x-full drawer-slide"
+    aria-label="Shopping Cart"
+  >
+    <div class="flex items-center justify-between px-5 h-14 border-b border-black">
+      <h2 class="text-xs font-bold uppercase tracking-widest">
+        Cart (<span id="drawer-count-badge" class="font-mono-num">0</span>)
+      </h2>
+      <button type="button" id="close-cart-btn" class="text-xs font-bold uppercase tracking-wider hover:underline">
+        Close
+      </button>
+    </div>
+
+    <div id="cart-items-list" class="flex-1 overflow-y-auto px-5 py-4 divide-y divide-[#e5e5e5]"></div>
+
+    <div class="border-t border-black bg-[#f7f7f7] px-5 py-4 space-y-3.5">
+      <div class="space-y-1 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="uppercase tracking-wider text-[#555555]">Subtotal (USD)</span>
+          <span id="cart-subtotal-usd" class="font-mono-num font-bold text-black text-sm">$0.00</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="uppercase tracking-wider text-[#555555]">Subtotal (BTC)</span>
+          <span id="cart-subtotal-btc" class="font-mono-num font-bold text-black">0.000000 BTC</span>
+        </div>
+      </div>
+
+      <button type="button" id="checkout-with-btc-btn" disabled class="btn-primary w-full py-3 text-xs font-bold uppercase tracking-widest">
+        Proceed to BTC Checkout
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- CHECKOUT MODAL (Strictly On-Chain Bitcoin ONLY)                       -->
+  <!-- NO delivery address field. NO Lightning Network option.               -->
+  <!-- ===================================================================== -->
+  <div id="checkout-modal" style="display: none;" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-lg bg-white border border-black my-auto">
+      <div class="flex items-center justify-between px-5 h-12 border-b border-black bg-[#f7f7f7]">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="0.75" y="0.75" width="30.5" height="30.5" fill="#000000"/>
+            <text x="16" y="22.5" text-anchor="middle" fill="#FFFFFF" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="18">₿</text>
+          </svg>
+          <h2 class="text-xs font-bold uppercase tracking-widest">On-Chain Bitcoin Checkout</h2>
+        </div>
+        <button type="button" id="close-checkout-btn" class="text-xs font-bold uppercase tracking-wider hover:underline">
+          Close
+        </button>
+      </div>
+
+      <!-- STEP 1: ORDER SUMMARY -->
+      <div id="checkout-step-summary" style="display: block;" class="p-5 space-y-4">
+        <div class="border border-[#e5e5e5] p-3.5 space-y-2">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-[#555555]">Order Summary</p>
+          <div id="checkout-items-summary" class="space-y-1 max-h-32 overflow-y-auto text-xs"></div>
+          <div class="border-t border-black pt-2 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider">Total Due</span>
+            <div class="text-right font-mono-num">
+              <span id="summary-total-usd" class="text-sm font-bold mr-2">$0.00</span>
+              <span id="summary-total-btc" class="text-xs text-[#555555]">0.000000 BTC</span>
+            </div>
+          </div>
+        </div>
+
+        <form id="checkout-continue-form" novalidate class="space-y-3.5">
+          <div>
+            <label for="receipt-email-input" class="block text-[11px] font-bold uppercase tracking-wider mb-1">
+              Receipt Email <span class="font-normal text-[#555555]">(Optional)</span>
+            </label>
+            <input id="receipt-email-input" type="email" placeholder="you@example.com" class="input-flat" />
+          </div>
+
+          <div class="border border-black bg-[#f7f7f7] p-3 text-xs">
+            <p class="font-bold uppercase tracking-wider">Payment Method: On-Chain Bitcoin (BTC)</p>
+            <p class="text-[#555555] mt-0.5">A unique SegWit (bech32) address and 15-minute locked rate will be generated.</p>
+          </div>
+
+          <button type="submit" id="generate-invoice-btn" class="btn-primary w-full py-3 text-xs font-bold uppercase tracking-widest">
+            Generate BTC Payment Invoice
+          </button>
+        </form>
+      </div>
+
+      <!-- STEP 2: ON-CHAIN PAYMENT INVOICE -->
+      <div id="checkout-step-payment" style="display: none;" class="p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#e5e5e5] text-xs font-mono-num">
+          <span>Order: <strong id="invoice-order-id" class="text-black"></strong></span>
+          <span>Rate lock: <strong id="countdown-display" class="text-black">15:00</strong></span>
+        </div>
+
+        <div class="grid sm:grid-cols-12 gap-5 items-center">
+          <div class="sm:col-span-5 flex flex-col items-center">
+            <div class="border border-black p-1.5 bg-white">
+              <canvas id="btc-qr-canvas" width="156" height="156" class="block"></canvas>
+            </div>
+            <p class="text-[10px] text-[#555555] mt-1.5 text-center">Scan with an on-chain BTC wallet</p>
+          </div>
+
+          <div class="sm:col-span-7 space-y-3.5">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider mb-1">Exact Amount (BTC)</label>
+              <div class="flex gap-1.5">
+                <div id="invoice-btc-amount" class="flex-1 border border-black px-2.5 py-1.5 font-mono-num text-sm font-bold bg-[#f7f7f7]">
+                  0.000000
+                </div>
+                <button type="button" id="copy-amount-btn" class="btn-outline px-2.5 py-1.5 text-[10px] font-bold uppercase shrink-0">
+                  Copy
+                </button>
+              </div>
+              <p id="invoice-usd-equiv" class="text-[11px] font-mono-num text-[#555555] mt-1">≈ $0.00 USD</p>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider mb-1">On-Chain Address (bech32)</label>
+              <div class="flex gap-1.5">
+                <input type="text" id="invoice-btc-address" readonly class="flex-1 min-w-0 border border-black px-2.5 py-1.5 font-mono-num text-[10px] bg-[#f7f7f7] outline-none select-all" />
+                <button type="button" id="copy-address-btn" class="btn-outline px-2.5 py-1.5 text-[10px] font-bold uppercase shrink-0">
+                  Copy
+                </button>
+              </div>
+            </div>
+
+            <p class="text-[10px] text-[#555555] border-l-2 border-black pl-2.5">
+              Demo storefront: Do not send real Bitcoin. Click below to simulate confirmation.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-3 border-t border-[#e5e5e5]">
+          <button type="button" id="back-to-summary-btn" class="btn-outline px-4 py-2.5 text-xs font-bold uppercase tracking-wider">
+            Back
+          </button>
+          <button type="button" id="simulate-confirm-btn" class="btn-primary flex-1 py-2.5 text-xs font-bold uppercase tracking-widest">
+            I Have Sent Payment
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: VERIFYING / CONFIRMED RECEIPT -->
+      <div id="checkout-step-confirmed" style="display: none;" class="p-7 text-center space-y-4">
+        <div id="verifying-view" style="display: block;" class="py-5 space-y-3">
+          <div class="w-7 h-7 border-2 border-black border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p class="text-xs font-bold uppercase tracking-widest">Checking on-chain status...</p>
+          <p class="text-xs text-[#555555]">Simulating block confirmation</p>
+        </div>
+
+        <div id="confirmed-view" style="display: none;" class="space-y-4">
+          <div class="w-11 h-11 border border-black bg-black text-white flex items-center justify-center mx-auto text-lg font-bold">
+            ✓
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-[#555555]">Payment Confirmed</p>
+            <h3 class="text-xl font-bold text-black mt-0.5">Order Complete</h3>
+            <p id="confirmed-email-note" class="text-xs text-[#555555] mt-1"></p>
+          </div>
+
+          <div class="border border-black bg-[#f7f7f7] p-4 text-left text-xs space-y-2">
+            <div class="flex justify-between gap-2">
+              <span class="uppercase tracking-wider text-[#555555]">Order ID</span>
+              <span id="receipt-order-id" class="font-mono-num font-bold text-black"></span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="uppercase tracking-wider text-[#555555]">Amount Paid</span>
+              <span id="receipt-amount" class="font-mono-num font-bold text-black"></span>
+            </div>
+            <div class="pt-2 border-t border-[#e5e5e5]">
+              <span class="uppercase tracking-wider text-[#555555] block mb-1">Simulated TXID</span>
+              <span id="receipt-txid" class="font-mono-num text-[10px] text-black break-all block bg-white border border-[#e5e5e5] p-2"></span>
+            </div>
+          </div>
+
+          <button type="button" id="done-shopping-btn" class="btn-primary w-full py-3 text-xs font-bold uppercase tracking-widest">
+            Return to Store
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINIMAL TOAST NOTIFICATION -->
+  <div id="toast" style="display: none;" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 bg-black text-white text-xs font-medium tracking-wide border border-black whitespace-nowrap">
+    <span id="toast-text">Done</span>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const BTC_RATE = 95000;
+      const DEPOSIT_USD = 100;
+      const DEPOSIT_ADDRESS = 'bc1qsatoshimarket9x8k7m6n5p4q3r2s1t0u9v8w7x';
+      const USERS_KEY = 'satoshi_market_users_bw_v1';
+      const SESSION_KEY = 'satoshi_market_session_bw_v1';
+      const DEPOSIT_KEY = 'sm_deposit_confirmed';
+
+      const CATEGORIES = ['All', 'Hardware', 'Books', 'Apparel', 'Accessories'];
+
+      const PRODUCTS = [
+        {
+          id: 'hw-signer-01',
+          sku: 'SM-001',
+          name: 'Apex Offline Signer',
+          category: 'Hardware',
+          priceUsd: 159,
+          desc: 'Air-gapped signing device with monochrome screen and microSD workflow.',
+          svg: '<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="18" y="8" width="28" height="48"/><rect x="23" y="14" width="18" height="18"/><line x1="25" y1="40" x2="39" y2="40"/><line x1="25" y1="46" x2="39" y2="46"/></svg>'
+        },
+        {
+          id: 'hw-plate-02',
+          sku: 'SM-002',
+          name: 'Steel Seed Plate',
+          category: 'Hardware',
+          priceUsd: 89,
+          desc: 'Brushed 316 stainless steel plate stamped for 24-word recovery backups.',
+          svg: '<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="10" y="14" width="44" height="36"/><line x1="16" y1="24" x2="48" y2="24"/><line x1="16" y1="32" x2="42" y2="32"/><line x1="16" y1="40" x2="46" y2="40"/></svg>'
+        },
+        {
+          id: 'bk-standard-03',
+          sku: 'SM-003',
+          name: 'Monetary History Vol. I',
+          category: 'Books',
+          priceUsd: 32,
+          desc: 'Hardcover linen-bound edition exploring sound money and digital scarcity.',
+          svg: '<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="14" y="10" width="36" height="44"/><line x1="20" y1="10" x2="20" y2="54"/><line x1="26" y1="22" x2="42" y2="22"/><line x1="26" y1="28" x2="38" y2="28"/></svg>'
+        },
+        {
+          id: 'bk-custody-04',
+          sku: 'SM-004',
+          name: 'Self-Custody Handbook',
+          category: 'Books',
+          priceUsd: 24,
+          desc: 'Practical printed field guide to multisig, UTXOs, and cold storage.',
+          svg: '<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 14h20v36H12zM32 14h20v36H32z"/><line x1="17" y1="24" x2="27" y2="24"/><line x1="37" y1="24" x2="47" y2="24"/></svg>'
+        },
+        {
+          id: 'ap-tee-05',
+          sku: 'SM-005',
+          name: 'Heavyweight Box Tee',
+          category: 'Apparel',
+          priceUsd: 42,
+          desc: '280 GSM combed cotton t-shirt in matte black with tonal chest print.',
+          svg: '<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 12h24l10 10-8 8-4-4v26H22V26l-4 4-8-8 10-10z"/></svg>'
+        },
+        {
+          id: 'ap-hoodie-06',
+          sku: 'SM-006',
+          name: 'Archive Fleece Hoodie',
+          category: 'Apparel',
+          priceUsd: 95,
+          desc: 'Structured 450 GSM fleece pullover with zero external branding.',
+          svg: '<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 10h20l10 12-6 10-4-4v24H22V28l-4 4-6-10 10-12z"/><line x1="28" y1="10" x2="32" y2="18"/><line x1="36" y1="10" x2="32" y2="18"/></svg>'
+        },
+        {
+          id: 'ac-cap-07',
+          sku: 'SM-007',
+          name: 'Twill 6-Panel Cap',
+          category: 'Accessories',
+          priceUsd: 34,
+          desc: 'Unstructured cotton twill cap with matte steel rear buckle.',
+          svg: '<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 36a20 20 0 0 1 40 0v6H12v-6z"/><line x1="36" y1="42" x2="56" y2="42"/></svg>'
+        },
+        {
+          id: 'ac-tote-08',
+          sku: 'SM-008',
+          name: 'Canvas Market Tote',
+          category: 'Accessories',
+          priceUsd: 28,
+          desc: '14oz raw cotton canvas carryall with reinforced interior pocket.',
+          svg: '<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="16" y="22" width="32" height="32"/><path d="M24 22v-6a8 8 0 0 1 16 0v6"/></svg>'
+        },
+        {
+          id: 'hw-case-09',
+          sku: 'SM-009',
+          name: 'Faraday Transit Pouch',
+          category: 'Hardware',
+          priceUsd: 45,
+          desc: 'RF-shielded ripstop sleeve sized for hardware wallets and phones.',
+          svg: '<svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="18" y="10" width="28" height="44"/><line x1="18" y1="20" x2="46" y2="20"/><circle cx="32" cy="36" r="4"/></svg>'
+        }
+      ];
+
+      // Safe storage wrapper with in-memory fallback for sandboxed iframes
+      const memoryStore = {};
+      function safeGet(key) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : (Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null);
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+        }
+      }
+      function safeSet(key, value) {
+        memoryStore[key] = String(value);
+        try {
+          window.localStorage.setItem(key, String(value));
+        } catch (e) { /* in-memory fallback already updated */ }
+      }
+      function safeRemove(key) {
+        delete memoryStore[key];
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) { /* in-memory fallback already updated */ }
+      }
+
+      // Pre-seeded demo user
+      const DEMO_USER = { name: 'Demo User', email: 'demo@satoshimarket.com', password: 'password123' };
+      let users = [DEMO_USER];
+      try {
+        const storedUsers = JSON.parse(safeGet(USERS_KEY) || '[]');
+        if (Array.isArray(storedUsers) && storedUsers.length > 0) {
+          users = storedUsers;
+          if (!users.some(function (u) { return u && u.email && u.email.toLowerCase() === DEMO_USER.email; })) {
+            users.unshift(DEMO_USER);
+          }
+        }
+      } catch (e) {
+        users = [DEMO_USER];
+      }
+
+      const state = {
+        category: 'All',
+        search: '',
+        currency: 'USD',
+        cart: [],
+        user: null,
+        countdownTimer: null,
+        depositTimer: null,
+        secondsLeft: 900,
+        activeOrder: null
+      };
+
+      try {
+        const savedSession = safeGet(SESSION_KEY);
+        if (savedSession) state.user = JSON.parse(savedSession);
+      } catch (e) {
+        state.user = null;
+      }
+
+      // Grab all DOM elements cleanly
+      const els = {
+        authView: document.getElementById('authView'),
+        storeView: document.getElementById('storeView'),
+        verifyView: document.getElementById('verifyView'),
+        tabSignin: document.getElementById('tab-signin'),
+        tabRegister: document.getElementById('tab-register'),
+        authHeading: document.getElementById('auth-heading'),
+        authError: document.getElementById('authError'),
+        signinForm: document.getElementById('signin-form'),
+        signinEmail: document.getElementById('signin-email'),
+        signinPassword: document.getElementById('signin-password'),
+        signinSubmitBtn: document.getElementById('signin-submit-btn'),
+        fillDemoBtn: document.getElementById('fill-demo-btn'),
+        registerForm: document.getElementById('register-form'),
+        regName: document.getElementById('reg-name'),
+        regEmail: document.getElementById('reg-email'),
+        regPassword: document.getElementById('reg-password'),
+        registerSubmitBtn: document.getElementById('register-submit-btn'),
+        continueGuestBtn: document.getElementById('continue-guest-btn'),
+        navCategories: document.getElementById('nav-categories'),
+        mobileCategories: document.getElementById('mobile-categories'),
+        searchInput: document.getElementById('search-input'),
+        currencyBtn: document.getElementById('currency-toggle-btn'),
+        navUserBar: document.getElementById('nav-user-bar'),
+        navUserName: document.getElementById('nav-user-name'),
+        logoutBtn: document.getElementById('logout-btn'),
+        navSigninBtn: document.getElementById('nav-signin-btn'),
+        openCartBtn: document.getElementById('open-cart-btn'),
+        cartBadge: document.getElementById('cart-badge'),
+        activeCategoryLabel: document.getElementById('active-category-label'),
+        catalogCount: document.getElementById('catalog-count'),
+        productGrid: document.getElementById('product-grid'),
+        emptyState: document.getElementById('empty-state'),
+        resetFiltersBtn: document.getElementById('reset-filters-btn'),
+        resetDepositBtn: document.getElementById('reset-deposit-btn'),
+        depositGateModal: document.getElementById('depositGateModal'),
+        depositQrCanvas: document.getElementById('deposit-qr-canvas'),
+        depositBtcAmount: document.getElementById('deposit-btc-amount'),
+        depositBtcAddress: document.getElementById('deposit-btc-address'),
+        copyDepositAddressBtn: document.getElementById('copy-deposit-address-btn'),
+        confirmDepositBtn: document.getElementById('confirm-deposit-btn'),
+        verifyQrCanvas: document.getElementById('verify-qr-canvas'),
+        verifyBtcAmount: document.getElementById('verify-btc-amount'),
+        verifyBtcAddress: document.getElementById('verify-btc-address'),
+        copyVerifyAddressBtn: document.getElementById('copy-verify-address-btn'),
+        verifyFeedback: document.getElementById('verify-feedback'),
+        verifyTxidForm: document.getElementById('verify-txid-form'),
+        verifyTxidInput: document.getElementById('verify-txid-input'),
+        useDemoTxidBtn: document.getElementById('use-demo-txid-btn'),
+        verifySubmitBtn: document.getElementById('verify-submit-btn'),
+        verifyBtnSpinner: document.getElementById('verify-btn-spinner'),
+        verifyBtnText: document.getElementById('verify-btn-text'),
+        returnToPopupBtn: document.getElementById('return-to-popup-btn'),
+        verifyLogoutBtn: document.getElementById('verify-logout-btn'),
+        cartBackdrop: document.getElementById('cart-backdrop'),
+        cartDrawer: document.getElementById('cart-drawer'),
+        closeCartBtn: document.getElementById('close-cart-btn'),
+        drawerCountBadge: document.getElementById('drawer-count-badge'),
+        cartItemsList: document.getElementById('cart-items-list'),
+        cartSubtotalUsd: document.getElementById('cart-subtotal-usd'),
+        cartSubtotalBtc: document.getElementById('cart-subtotal-btc'),
+        checkoutWithBtcBtn: document.getElementById('checkout-with-btc-btn'),
+        checkoutModal: document.getElementById('checkout-modal'),
+        closeCheckoutBtn: document.getElementById('close-checkout-btn'),
+        stepSummary: document.getElementById('checkout-step-summary'),
+        stepPayment: document.getElementById('checkout-step-payment'),
+        stepConfirmed: document.getElementById('checkout-step-confirmed'),
+        checkoutItemsSummary: document.getElementById('checkout-items-summary'),
+        summaryTotalUsd: document.getElementById('summary-total-usd'),
+        summaryTotalBtc: document.getElementById('summary-total-btc'),
+        checkoutContinueForm: document.getElementById('checkout-continue-form'),
+        generateInvoiceBtn: document.getElementById('generate-invoice-btn'),
+        receiptEmailInput: document.getElementById('receipt-email-input'),
+        invoiceOrderId: document.getElementById('invoice-order-id'),
+        countdownDisplay: document.getElementById('countdown-display'),
+        qrCanvas: document.getElementById('btc-qr-canvas'),
+        invoiceBtcAmount: document.getElementById('invoice-btc-amount'),
+        invoiceUsdEquiv: document.getElementById('invoice-usd-equiv'),
+        invoiceBtcAddress: document.getElementById('invoice-btc-address'),
+        copyAmountBtn: document.getElementById('copy-amount-btn'),
+        copyAddressBtn: document.getElementById('copy-address-btn'),
+        backToSummaryBtn: document.getElementById('back-to-summary-btn'),
+        simulateConfirmBtn: document.getElementById('simulate-confirm-btn'),
+        verifyingView: document.getElementById('verifying-view'),
+        confirmedView: document.getElementById('confirmed-view'),
+        confirmedEmailNote: document.getElementById('confirmed-email-note'),
+        receiptOrderId: document.getElementById('receipt-order-id'),
+        receiptAmount: document.getElementById('receipt-amount'),
+        receiptTxid: document.getElementById('receipt-txid'),
+        doneShoppingBtn: document.getElementById('done-shopping-btn'),
+        toast: document.getElementById('toast'),
+        toastText: document.getElementById('toast-text')
+      };
+
+      function formatUsd(n) {
+        return '$' + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      function toBtc(usd) {
+        return (usd / BTC_RATE).toFixed(6);
+      }
+      function randomFrom(len, chars) {
+        let out = '';
+        for (let i = 0; i < len; i++) {
+          out += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return out;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toastText.textContent = msg;
+        els.toast.style.display = 'block';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          els.toast.style.display = 'none';
+        }, 2400);
+      }
+
+      function copyText(text, btn, defaultLabel) {
+        const done = function () {
+          btn.textContent = 'Copied';
+          showToast('Copied to clipboard');
+          setTimeout(function () { btn.textContent = defaultLabel; }, 1400);
+        };
+        try {
+          fallbackCopy(text, done);
+        } catch (e) {
+          done();
+        }
+      }
+
+      function fallbackCopy(text, cb) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+        document.body.removeChild(ta);
+        cb();
+      }
+
+      function drawQrCanvas(canvas, dataString) {
+        if (!canvas || !canvas.getContext) return;
+        const ctx = canvas.getContext('2d');
+        const size = canvas.width;
+        const modules = 25;
+        const cell = size / modules;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, size, size);
+
+        let hash = 2166136261;
+        for (let i = 0; i < dataString.length; i++) {
+          hash ^= dataString.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        const nextBit = function () {
+          hash ^= hash << 13;
+          hash ^= hash >>> 17;
+          hash ^= hash << 5;
+          return (hash >>> 0) % 2 === 0;
+        };
+
+        const drawFinder = function (gx, gy) {
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(gx * cell, gy * cell, 7 * cell, 7 * cell);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect((gx + 1) * cell, (gy + 1) * cell, 5 * cell, 5 * cell);
+          ctx.fillStyle = '#000000';
+          ctx.fillRect((gx + 2) * cell, (gy + 2) * cell, 3 * cell, 3 * cell);
+        };
+
+        ctx.fillStyle = '#000000';
+        for (let r = 0; r < modules; r++) {
+          for (let c = 0; c < modules; c++) {
+            if ((r < 8 && c < 8) || (r < 8 && c >= modules - 8) || (r >= modules - 8 && c < 8)) continue;
+            if (nextBit()) {
+              ctx.fillRect(Math.floor(c * cell), Math.floor(r * cell), Math.ceil(cell), Math.ceil(cell));
+            }
+          }
+        }
+        drawFinder(0, 0);
+        drawFinder(modules - 7, 0);
+        drawFinder(0, modules - 7);
+      }
+
+      // Deposit Gate helpers
+      function clearDepositTimer() {
+        if (state.depositTimer) {
+          clearTimeout(state.depositTimer);
+          state.depositTimer = null;
+        }
+      }
+
+      function openDepositGate() {
+        clearDepositTimer();
+        const depositBtc = toBtc(DEPOSIT_USD);
+        els.depositBtcAmount.textContent = depositBtc + ' BTC';
+        els.depositBtcAddress.value = DEPOSIT_ADDRESS;
+        drawQrCanvas(els.depositQrCanvas, 'bitcoin:' + DEPOSIT_ADDRESS + '?amount=' + depositBtc);
+        els.depositGateModal.style.display = 'flex';
+      }
+
+      function closeDepositGate() {
+        clearDepositTimer();
+        els.depositGateModal.style.display = 'none';
+      }
+
+      function scheduleDepositGate() {
+        clearDepositTimer();
+        state.depositTimer = setTimeout(function () {
+          state.depositTimer = null;
+          if (safeGet(DEPOSIT_KEY) !== 'true' && els.storeView.style.display !== 'none') {
+            openDepositGate();
+          }
+        }, 15000);
+      }
+
+      function maybeShowDepositGate() {
+        closeDepositGate();
+        if (safeGet(DEPOSIT_KEY) !== 'true') {
+          scheduleDepositGate();
+        }
+      }
+
+      // View Switching (explicit style.display for 100% reliability)
+      function showAuthPage(tab) {
+        closeCart();
+        closeCheckout();
+        closeDepositGate();
+        els.verifyView.style.display = 'none';
+        els.storeView.style.display = 'none';
+        els.authView.style.display = 'flex';
+        switchAuthTab(tab || 'signin');
+        window.scrollTo(0, 0);
+      }
+
+      function showStorePage() {
+        els.authView.style.display = 'none';
+        els.verifyView.style.display = 'none';
+        els.storeView.style.display = 'block';
+        renderNavAuth();
+        window.scrollTo(0, 0);
+        maybeShowDepositGate();
+      }
+
+      function showVerifyPage() {
+        closeCart();
+        closeCheckout();
+        closeDepositGate();
+        clearDepositTimer();
+
+        const depositBtc = toBtc(DEPOSIT_USD);
+        els.verifyBtcAmount.textContent = depositBtc + ' BTC (On-Chain)';
+        els.verifyBtcAddress.value = DEPOSIT_ADDRESS;
+        els.verifyFeedback.style.display = 'none';
+        els.verifyBtnSpinner.style.display = 'none';
+        els.verifyBtnText.textContent = 'Verify Transaction & Unlock Store';
+        els.verifySubmitBtn.disabled = false;
+
+        drawQrCanvas(els.verifyQrCanvas, 'bitcoin:' + DEPOSIT_ADDRESS + '?amount=' + depositBtc);
+
+        els.authView.style.display = 'none';
+        els.storeView.style.display = 'none';
+        els.verifyView.style.display = 'flex';
+        window.scrollTo(0, 0);
+      }
+
+      function showAuthError(msg) {
+        els.authError.textContent = msg;
+        els.authError.style.display = 'block';
+      }
+
+      function clearAuthError() {
+        els.authError.textContent = '';
+        els.authError.style.display = 'none';
+      }
+
+      function switchAuthTab(tab) {
+        clearAuthError();
+        if (tab === 'signin') {
+          els.authHeading.textContent = 'Member Sign In';
+          els.signinForm.style.display = 'block';
+          els.registerForm.style.display = 'none';
+          els.tabSignin.className = 'py-3 text-xs font-bold uppercase tracking-widest bg-black text-white border-r border-black border-b-2 border-b-black cursor-pointer';
+          els.tabRegister.className = 'py-3 text-xs font-bold uppercase tracking-widest bg-white text-[#555555] border-b-2 border-b-transparent hover:text-black cursor-pointer';
+        } else {
+          els.authHeading.textContent = 'Create Account';
+          els.signinForm.style.display = 'none';
+          els.registerForm.style.display = 'block';
+          els.tabRegister.className = 'py-3 text-xs font-bold uppercase tracking-widest bg-black text-white border-b-2 border-b-black cursor-pointer';
+          els.tabSignin.className = 'py-3 text-xs font-bold uppercase tracking-widest bg-white text-[#555555] border-r border-black border-b-2 border-b-transparent hover:text-black cursor-pointer';
+        }
+      }
+
+      function handleSignIn(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        clearAuthError();
+
+        const email = els.signinEmail.value.trim().toLowerCase();
+        const password = els.signinPassword.value;
+
+        if (!email || !password) {
+          showAuthError('Please enter both your email and password.');
+          return;
+        }
+
+        const found = users.find(function (u) {
+          return u && u.email && u.email.toLowerCase() === email && u.password === password;
+        });
+
+        if (!found) {
+          showAuthError('Invalid email or password. Try "Use Demo Account" below.');
+          return;
+        }
+
+        state.user = { name: found.name, email: found.email };
+        safeSet(SESSION_KEY, JSON.stringify(state.user));
+        els.signinForm.reset();
+        showStorePage();
+        showToast('Signed in as ' + found.name);
+      }
+
+      function handleRegister(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        clearAuthError();
+
+        const name = els.regName.value.trim();
+        const email = els.regEmail.value.trim().toLowerCase();
+        const password = els.regPassword.value;
+
+        if (!name) {
+          showAuthError('Please enter your full name.');
+          return;
+        }
+        if (!email || email.indexOf('@') === -1) {
+          showAuthError('Please enter a valid email address.');
+          return;
+        }
+        if (password.length < 6) {
+          showAuthError('Password must be at least 6 characters.');
+          return;
+        }
+        if (users.some(function (u) { return u && u.email && u.email.toLowerCase() === email; })) {
+          showAuthError('That email is already registered. Please sign in instead.');
+          return;
+        }
+
+        const newUser = { name: name, email: email, password: password };
+        users.push(newUser);
+        safeSet(USERS_KEY, JSON.stringify(users));
+        state.user = { name: name, email: email };
+        safeSet(SESSION_KEY, JSON.stringify(state.user));
+        els.registerForm.reset();
+        showStorePage();
+        showToast('Account created. Welcome, ' + name + '!');
+      }
+
+      function renderNavAuth() {
+        if (state.user) {
+          els.navSigninBtn.style.display = 'none';
+          els.navUserBar.style.display = 'flex';
+          els.navUserName.textContent = state.user.name;
+        } else {
+          els.navUserBar.style.display = 'none';
+          els.navSigninBtn.style.display = 'inline-block';
+        }
+      }
+
+      function renderCategories() {
+        const makeBtn = function (cat) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const active = state.category === cat;
+          btn.textContent = cat;
+          btn.className = 'shrink-0 pb-0.5 transition-colors cursor-pointer ' + (
+            active
+              ? 'font-bold text-black border-b border-black'
+              : 'text-[#555555] hover:text-black border-b border-transparent'
+          );
+          btn.addEventListener('click', function () {
+            state.category = cat;
+            renderCategories();
+            renderProducts();
+          });
+          return btn;
+        };
+        els.navCategories.innerHTML = '';
+        els.mobileCategories.innerHTML = '';
+        CATEGORIES.forEach(function (cat) {
+          els.navCategories.appendChild(makeBtn(cat));
+          els.mobileCategories.appendChild(makeBtn(cat));
+        });
+      }
+
+      function renderProducts() {
+        const q = state.search.trim().toLowerCase();
+        const filtered = PRODUCTS.filter(function (p) {
+          const matchCat = state.category === 'All' || p.category === state.category;
+          const matchQ = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+
+        els.activeCategoryLabel.textContent = state.category === 'All' ? 'All Items' : state.category;
+        els.catalogCount.textContent = filtered.length + (filtered.length === 1 ? ' item' : ' items');
+        els.productGrid.innerHTML = '';
+
+        if (filtered.length === 0) {
+          els.emptyState.style.display = 'block';
+          return;
+        }
+        els.emptyState.style.display = 'none';
+
+        filtered.forEach(function (p) {
+          const isBtc = state.currency === 'BTC';
+          const pricePrimary = isBtc ? toBtc(p.priceUsd) + ' BTC' : formatUsd(p.priceUsd);
+          const priceSecondary = isBtc ? formatUsd(p.priceUsd) : toBtc(p.priceUsd) + ' BTC';
+
+          const card = document.createElement('article');
+          card.className = 'border border-[#e5e5e5] hover:border-black transition-colors flex flex-col bg-white';
+          card.innerHTML =
+            '<div class="relative aspect-[4/3] bg-[#f7f7f7] border-b border-[#e5e5e5] flex items-center justify-center text-black">' +
+              p.svg +
+              '<span class="absolute top-3 left-3 font-mono-num text-[10px] text-[#555555]">' + p.sku + '</span>' +
+            '</div>' +
+            '<div class="p-4 flex-1 flex flex-col">' +
+              '<p class="text-[10px] uppercase tracking-widest text-[#555555]">' + p.category + '</p>' +
+              '<h3 class="text-sm font-bold text-black mt-1">' + p.name + '</h3>' +
+              '<p class="text-xs text-[#555555] mt-1.5 leading-relaxed flex-1">' + p.desc + '</p>' +
+              '<div class="mt-4 pt-3 border-t border-[#e5e5e5] flex items-end justify-between gap-3">' +
+                '<div class="font-mono-num">' +
+                  '<p class="text-sm font-bold text-black">' + pricePrimary + '</p>' +
+                  '<p class="text-[11px] text-[#555555]">' + priceSecondary + '</p>' +
+                '</div>' +
+                '<button type="button" class="add-btn btn-primary px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider shrink-0">Add to Cart</button>' +
+              '</div>' +
+            '</div>';
+
+          const addBtn = card.querySelector('.add-btn');
+          addBtn.addEventListener('click', function () {
+            addToCart(p.id);
+            addBtn.textContent = 'Added';
+            setTimeout(function () { addBtn.textContent = 'Add to Cart'; }, 800);
+          });
+
+          els.productGrid.appendChild(card);
+        });
+      }
+
+      function getCartTotals() {
+        let count = 0;
+        let usd = 0;
+        state.cart.forEach(function (item) {
+          const p = PRODUCTS.find(function (x) { return x.id === item.id; });
+          if (p) {
+            count += item.qty;
+            usd += p.priceUsd * item.qty;
+          }
+        });
+        return { count: count, usd: usd, btc: toBtc(usd) };
+      }
+
+      function addToCart(productId) {
+        const existing = state.cart.find(function (i) { return i.id === productId; });
+        if (existing) existing.qty += 1;
+        else state.cart.push({ id: productId, qty: 1 });
+        renderCart();
+        const p = PRODUCTS.find(function (x) { return x.id === productId; });
+        if (p) showToast('Added ' + p.name);
+      }
+
+      function updateQty(productId, delta) {
+        const item = state.cart.find(function (i) { return i.id === productId; });
+        if (!item) return;
+        item.qty += delta;
+        if (item.qty <= 0) state.cart = state.cart.filter(function (i) { return i.id !== productId; });
+        renderCart();
+      }
+
+      function removeItem(productId) {
+        state.cart = state.cart.filter(function (i) { return i.id !== productId; });
+        renderCart();
+      }
+
+      function renderCart() {
+        const totals = getCartTotals();
+        els.cartBadge.textContent = totals.count;
+        els.drawerCountBadge.textContent = totals.count;
+        els.cartSubtotalUsd.textContent = formatUsd(totals.usd);
+        els.cartSubtotalBtc.textContent = totals.btc + ' BTC';
+        els.checkoutWithBtcBtn.disabled = totals.count === 0;
+
+        els.cartItemsList.innerHTML = '';
+        if (totals.count === 0) {
+          els.cartItemsList.innerHTML = '<div class="py-16 text-center text-xs text-[#555555]">Your cart is empty.</div>';
+          return;
+        }
+
+        state.cart.forEach(function (item) {
+          const p = PRODUCTS.find(function (x) { return x.id === item.id; });
+          if (!p) return;
+          const row = document.createElement('div');
+          row.className = 'py-4 flex items-start gap-3';
+          row.innerHTML =
+            '<div class="w-16 h-16 bg-[#f7f7f7] border border-[#e5e5e5] flex items-center justify-center shrink-0">' +
+              '<div class="scale-50">' + p.svg + '</div>' +
+            '</div>' +
+            '<div class="flex-1 min-w-0">' +
+              '<p class="text-xs font-bold text-black truncate">' + p.name + '</p>' +
+              '<p class="text-[11px] font-mono-num text-[#555555] mt-0.5">' + formatUsd(p.priceUsd) + ' / ' + toBtc(p.priceUsd) + ' BTC</p>' +
+              '<div class="flex items-center justify-between mt-3">' +
+                '<div class="inline-flex items-center border border-black">' +
+                  '<button type="button" class="dec-btn w-7 h-7 text-xs font-bold hover:bg-black hover:text-white cursor-pointer">-</button>' +
+                  '<span class="w-7 text-center font-mono-num text-xs">' + item.qty + '</span>' +
+                  '<button type="button" class="inc-btn w-7 h-7 text-xs font-bold hover:bg-black hover:text-white cursor-pointer">+</button>' +
+                '</div>' +
+                '<button type="button" class="rem-btn text-[11px] uppercase tracking-wider text-[#555555] hover:text-black underline cursor-pointer">Remove</button>' +
+              '</div>' +
+            '</div>';
+          row.querySelector('.dec-btn').addEventListener('click', function () { updateQty(p.id, -1); });
+          row.querySelector('.inc-btn').addEventListener('click', function () { updateQty(p.id, 1); });
+          row.querySelector('.rem-btn').addEventListener('click', function () { removeItem(p.id); });
+          els.cartItemsList.appendChild(row);
+        });
+      }
+
+      function openCart() {
+        els.cartBackdrop.style.display = 'block';
+        requestAnimationFrame(function () {
+          els.cartDrawer.classList.remove('translate-x-full');
+        });
+      }
+
+      function closeCart() {
+        els.cartDrawer.classList.add('translate-x-full');
+        setTimeout(function () {
+          els.cartBackdrop.style.display = 'none';
+        }, 180);
+      }
+
+      function openCheckout() {
+        const totals = getCartTotals();
+        if (totals.count === 0) return;
+        closeCart();
+
+        if (state.user) els.receiptEmailInput.value = state.user.email;
+
+        els.checkoutItemsSummary.innerHTML = '';
+        state.cart.forEach(function (item) {
+          const p = PRODUCTS.find(function (x) { return x.id === item.id; });
+          if (!p) return;
+          const line = document.createElement('div');
+          line.className = 'flex items-center justify-between';
+          line.innerHTML = '<span>' + item.qty + ' × ' + p.name + '</span><span class="font-mono-num">' + formatUsd(p.priceUsd * item.qty) + '</span>';
+          els.checkoutItemsSummary.appendChild(line);
+        });
+
+        els.summaryTotalUsd.textContent = formatUsd(totals.usd);
+        els.summaryTotalBtc.textContent = totals.btc + ' BTC';
+
+        els.stepSummary.style.display = 'block';
+        els.stepPayment.style.display = 'none';
+        els.stepConfirmed.style.display = 'none';
+        els.checkoutModal.style.display = 'flex';
+      }
+
+      function closeCheckout() {
+        clearInterval(state.countdownTimer);
+        els.checkoutModal.style.display = 'none';
+      }
+
+      function startCountdown() {
+        clearInterval(state.countdownTimer);
+        state.secondsLeft = 15 * 60;
+        const tick = function () {
+          const m = Math.floor(state.secondsLeft / 60);
+          const s = state.secondsLeft % 60;
+          els.countdownDisplay.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+          if (state.secondsLeft <= 0) {
+            clearInterval(state.countdownTimer);
+            els.countdownDisplay.textContent = 'Expired';
+          } else {
+            state.secondsLeft -= 1;
+          }
+        };
+        tick();
+        state.countdownTimer = setInterval(tick, 1000);
+      }
+
+      function generateInvoice(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        const totals = getCartTotals();
+        const orderId = 'SM-' + randomFrom(6, 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789');
+        const address = 'bc1q' + randomFrom(38, 'qpzry9x8gf2tvdw0s3jn54khce6mua7l');
+        const txid = randomFrom(64, '0123456789abcdef');
+
+        state.activeOrder = {
+          orderId: orderId,
+          usd: totals.usd,
+          btc: totals.btc,
+          address: address,
+          txid: txid,
+          email: els.receiptEmailInput.value.trim()
+        };
+
+        els.invoiceOrderId.textContent = orderId;
+        els.invoiceBtcAmount.textContent = totals.btc;
+        els.invoiceUsdEquiv.textContent = '≈ ' + formatUsd(totals.usd) + ' USD';
+        els.invoiceBtcAddress.value = address;
+        drawQrCanvas(els.qrCanvas, 'bitcoin:' + address + '?amount=' + totals.btc);
+
+        els.stepSummary.style.display = 'none';
+        els.stepPayment.style.display = 'block';
+        startCountdown();
+      }
+
+      function simulatePayment() {
+        if (!state.activeOrder) return;
+        clearInterval(state.countdownTimer);
+
+        els.stepPayment.style.display = 'none';
+        els.stepConfirmed.style.display = 'block';
+        els.verifyingView.style.display = 'block';
+        els.confirmedView.style.display = 'none';
+
+        setTimeout(function () {
+          els.verifyingView.style.display = 'none';
+          els.confirmedView.style.display = 'block';
+          els.receiptOrderId.textContent = state.activeOrder.orderId;
+          els.receiptAmount.textContent = state.activeOrder.btc + ' BTC (' + formatUsd(state.activeOrder.usd) + ')';
+          els.receiptTxid.textContent = state.activeOrder.txid;
+          els.confirmedEmailNote.textContent = state.activeOrder.email
+            ? 'Receipt logged for ' + state.activeOrder.email
+            : 'Keep your simulated order ID for reference.';
+
+          state.cart = [];
+          renderCart();
+          showToast('Payment confirmed');
+        }, 1200);
+      }
+
+      // =====================================================================
+      // ATTACH ALL EVENT LISTENERS DIRECTLY
+      // =====================================================================
+
+      // Auth tab switching
+      els.tabSignin.addEventListener('click', function (e) {
+        e.preventDefault();
+        switchAuthTab('signin');
+      });
+      els.tabRegister.addEventListener('click', function (e) {
+        e.preventDefault();
+        switchAuthTab('register');
+      });
+
+      // Sign In form submit + button click fallback
+      els.signinForm.addEventListener('submit', handleSignIn);
+      els.signinSubmitBtn.addEventListener('click', handleSignIn);
+
+      // Register form submit + button click fallback
+      els.registerForm.addEventListener('submit', handleRegister);
+      els.registerSubmitBtn.addEventListener('click', handleRegister);
+
+      // Demo account fill button
+      els.fillDemoBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        switchAuthTab('signin');
+        els.signinEmail.value = DEMO_USER.email;
+        els.signinPassword.value = DEMO_USER.password;
+        showAuthError('Demo credentials filled. Click Sign In to continue.');
+      });
+
+      // Continue as Guest
+      els.continueGuestBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        state.user = null;
+        safeRemove(SESSION_KEY);
+        showStorePage();
+        showToast('Browsing as Guest');
+      });
+
+      // Logout / Sign In from store header
+      els.logoutBtn.addEventListener('click', function () {
+        state.user = null;
+        safeRemove(SESSION_KEY);
+        showAuthPage('signin');
+      });
+      els.navSigninBtn.addEventListener('click', function () {
+        showAuthPage('signin');
+      });
+
+      // Deposit Gate modal buttons
+      els.copyDepositAddressBtn.addEventListener('click', function () {
+        copyText(DEPOSIT_ADDRESS, els.copyDepositAddressBtn, 'Copy');
+      });
+      els.confirmDepositBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        showVerifyPage();
+      });
+
+      // Verification page buttons
+      els.copyVerifyAddressBtn.addEventListener('click', function () {
+        copyText(DEPOSIT_ADDRESS, els.copyVerifyAddressBtn, 'Copy Address');
+      });
+      els.useDemoTxidBtn.addEventListener('click', function () {
+        els.verifyTxidInput.value = randomFrom(64, '0123456789abcdef');
+        els.verifyFeedback.textContent = 'Demo TXID inserted. Click Verify Transaction & Unlock Store.';
+        els.verifyFeedback.style.display = 'block';
+      });
+      els.verifyTxidForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const txid = els.verifyTxidInput.value.trim();
+        if (txid.length > 0 && txid.length < 16) {
+          els.verifyFeedback.textContent = 'Please enter a valid TXID (at least 16 characters) or click "Use Demo TXID".';
+          els.verifyFeedback.style.display = 'block';
+          return;
+        }
+
+        els.verifyFeedback.style.display = 'none';
+        els.verifySubmitBtn.disabled = true;
+        els.verifyBtnSpinner.style.display = 'inline-block';
+        els.verifyBtnText.textContent = 'Verifying on-chain...';
+
+        setTimeout(function () {
+          safeSet(DEPOSIT_KEY, 'true');
+          els.verifyView.style.display = 'none';
+          els.storeView.style.display = 'block';
+          renderNavAuth();
+          window.scrollTo(0, 0);
+          showToast('Transaction verified. Browsing unlocked.');
+        }, 1000);
+      });
+      els.returnToPopupBtn.addEventListener('click', function () {
+        els.verifyView.style.display = 'none';
+        els.storeView.style.display = 'block';
+        renderNavAuth();
+        openDepositGate();
+      });
+      els.verifyLogoutBtn.addEventListener('click', function () {
+        state.user = null;
+        safeRemove(SESSION_KEY);
+        showAuthPage('signin');
+      });
+
+      // Footer Reset Deposit Gate
+      els.resetDepositBtn.addEventListener('click', function () {
+        safeRemove(DEPOSIT_KEY);
+        closeDepositGate();
+        scheduleDepositGate();
+        showToast('Deposit gate reset. Pop-up will appear in 15 seconds.');
+      });
+
+      // Store filters & currency
+      els.searchInput.addEventListener('input', function (e) {
+        state.search = e.target.value;
+        renderProducts();
+      });
+      els.resetFiltersBtn.addEventListener('click', function () {
+        state.category = 'All';
+        state.search = '';
+        els.searchInput.value = '';
+        renderCategories();
+        renderProducts();
+      });
+      els.currencyBtn.addEventListener('click', function () {
+        state.currency = state.currency === 'USD' ? 'BTC' : 'USD';
+        els.currencyBtn.textContent = state.currency;
+        renderProducts();
+      });
+
+      // Cart & Checkout
+      els.openCartBtn.addEventListener('click', openCart);
+      els.closeCartBtn.addEventListener('click', closeCart);
+      els.cartBackdrop.addEventListener('click', closeCart);
+      els.checkoutWithBtcBtn.addEventListener('click', openCheckout);
+
+      els.closeCheckoutBtn.addEventListener('click', closeCheckout);
+      els.doneShoppingBtn.addEventListener('click', closeCheckout);
+      els.checkoutModal.addEventListener('click', function (e) {
+        if (e.target === els.checkoutModal) closeCheckout();
+      });
+      els.checkoutContinueForm.addEventListener('submit', generateInvoice);
+      els.generateInvoiceBtn.addEventListener('click', generateInvoice);
+      els.backToSummaryBtn.addEventListener('click', function () {
+        clearInterval(state.countdownTimer);
+        els.stepPayment.style.display = 'none';
+        els.stepSummary.style.display = 'block';
+      });
+      els.copyAmountBtn.addEventListener('click', function () {
+        if (state.activeOrder) copyText(state.activeOrder.btc, els.copyAmountBtn, 'Copy');
+      });
+      els.copyAddressBtn.addEventListener('click', function () {
+        if (state.activeOrder) copyText(state.activeOrder.address, els.copyAddressBtn, 'Copy');
+      });
+      els.simulateConfirmBtn.addEventListener('click', simulatePayment);
+
+      // Boot
+      renderCategories();
+      renderProducts();
+      renderCart();
+
+      if (state.user) {
+        showStorePage();
+      } else {
+        showAuthPage('signin');
+      }
+    });
+  </script>
+</body>
+</html>
